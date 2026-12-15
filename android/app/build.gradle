@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ir.takgame.store'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "ir.takgame.store"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders = [
+            hostName: "yourdomain.com",
+            defaultUrl: "https://yourdomain.com",
+            launcherName: "توانا تک‌گیم",
+            assetStatements: '[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "ir.takgame.store", "sha256_cert_fingerprints": ["' + (System.getenv("ANDROID_SHA256_FINGERPRINT") ?: "") + '"]}}]'
+        ]
+    }
+
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv("KEYSTORE_PATH") ?: "../android-release.keystore"
+            def keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: "takgame2026pass"
+            def keyAliasVal = System.getenv("KEY_ALIAS") ?: "takgame-release"
+            def keyPass = System.getenv("KEY_PASSWORD") ?: "takgame2026pass"
+
+            if (file(keystorePath).exists()) {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAliasVal
+                keyPassword keyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.browser:browser:1.8.0'
+    implementation 'com.google.android.material:material:1.11.0'
+}

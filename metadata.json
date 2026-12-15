@@ -1,0 +1,6 @@
+{
+  "name": "تک‌گیم | فروشگاه تمام‌اتوماتیک گیفت‌کارت و اکانت بازی",
+  "description": "سیستم فروشگاهی تمام‌اتوماتیک (Zero-Touch) برای فروش گیفت‌کارت، شارژ آنی بازی و اکانت‌های آماده با تحویل لحظه‌ای در وب و تلگرام",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

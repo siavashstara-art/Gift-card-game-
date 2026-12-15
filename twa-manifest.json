@@ -1,0 +1,46 @@
+{
+  "packageId": "ir.takgame.store",
+  "host": "yourdomain.com",
+  "name": "تک‌گیم | فروشگاه آنی گیمینگ",
+  "launcherName": "تک‌گیم",
+  "display": "standalone",
+  "themeColor": "#2563EB",
+  "themeColorDark": "#1E40AF",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#0F172A",
+  "navigationDividerColor": "#E2E8F0",
+  "navigationDividerColorDark": "#1E293B",
+  "backgroundColor": "#F6F8FC",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://yourdomain.com/pwa-512x512.png",
+  "maskableIconUrl": "https://yourdomain.com/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android-release.keystore",
+    "alias": "takgame-release"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "کاتالوگ آنی",
+      "shortName": "فروشگاه",
+      "url": "/#catalog",
+      "chosenIconUrl": "https://yourdomain.com/pwa-192x192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://yourdomain.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://yourdomain.com/",
+  "minSdkVersion": 21,
+  "orientation": "portrait"
+}

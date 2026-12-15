@@ -1,0 +1,2 @@
+rootProject.name = "TakGameStore"
+include ':app'

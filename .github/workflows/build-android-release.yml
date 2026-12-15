@@ -1,0 +1,81 @@
+name: Build Signed Android APK and AAB (Cafe Bazaar & Myket)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      app_domain:
+        description: 'Store Web Domain (e.g. takgame.ir)'
+        required: true
+        default: 'yourdomain.com'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies & Build Frontend
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Prepare Keystore & Signing Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo ">>> Decoding keystore from GitHub Secret..."
+            echo "$KEYSTORE_BASE64" | base64 --decode > android-release.keystore
+          elif [ ! -f "android-release.keystore" ]; then
+            echo ">>> Generating automated release keystore..."
+            keytool -genkeypair -v \
+              -keystore android-release.keystore \
+              -alias "${KEY_ALIAS:-takgame-release}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${KEYSTORE_PASSWORD:-takgame2026pass}" \
+              -keypass "${KEY_PASSWORD:-takgame2026pass}" \
+              -dname "CN=TakGame, OU=Gaming, O=AbleCity, L=Tehran, S=Tehran, C=IR"
+          fi
+          
+          # Extract SHA-256 for assetlinks.json
+          keytool -list -v -keystore android-release.keystore \
+            -alias "${KEY_ALIAS:-takgame-release}" \
+            -storepass "${KEYSTORE_PASSWORD:-takgame2026pass}" | grep -i "SHA256:" || true
+
+      - name: Build Signed APK and AAB (.aab)
+        run: |
+          chmod +x scripts/build-android-release.sh
+          APP_HOST="${{ github.event.inputs.app_domain || 'yourdomain.com' }}"
+          ./scripts/build-android-release.sh "$APP_HOST" "ir.takgame.store"
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: takgame-release-apk
+          path: android-build/app-release-signed.apk
+          if-no-files-found: warn
+
+      - name: Upload Signed AAB Bundle Artifact (For Cafe Bazaar & Myket)
+        uses: actions/upload-artifact@v4
+        with:
+          name: takgame-release-aab
+          path: android-build/app-release-bundle.aab
+          if-no-files-found: warn
